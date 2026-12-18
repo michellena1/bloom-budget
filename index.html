@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bloom Budget ✿</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -186,6 +186,25 @@
   let user = { name:'', email:'', phone:'', incGoal:0, savGoal:0 };
   let txs = [];
   let txType = 'expense';
+  const STORAGE_KEY = 'bloomBudgetState';
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ user, txs }));
+    } catch (error) {
+      console.warn('Bloom Budget could not save data:', error);
+    }
+  }
+
+  function restoreState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved?.user) user = { ...user, ...saved.user };
+      if (Array.isArray(saved?.txs)) txs = saved.txs;
+    } catch (error) {
+      console.warn('Bloom Budget could not restore saved data:', error);
+    }
+  }
 
   const COLORS = { 'Groceries':'#f9a8c9','Coffee & Dining':'#e8779f','Beauty':'#f4c78a','Shopping':'#c27da0','Housing':'#b8e8d4','Subscriptions':'#a8d8f9','Travel':'#f9c8a8','Entertainment':'#d4a8f9','Other':'#d4d4d4','Income':'#6dbf9e' };
   const BGCOL  = { 'Groceries':'#fce4ec','Coffee & Dining':'#fce4ec','Beauty':'#fff3e0','Shopping':'#f3e5f5','Housing':'#e8f5e9','Subscriptions':'#e1f5fe','Travel':'#fff8e1','Entertainment':'#ede7f6','Other':'#f5f5f5','Income':'#e8f5ee' };
@@ -202,6 +221,7 @@
     document.getElementById('p-name').value = n;
     document.getElementById('p-email').value = e;
     syncUser();
+    saveState();
     goTo('dashboard');
   }
 
@@ -242,6 +262,7 @@
     const dateStr = now.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · ' + now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
     txs.unshift({ id: Date.now(), name, amt, cat, type: txType, date: dateStr });
     renderAll();
+    saveState();
     closeModal();
     showToast((txType==='income'?'💵 Income':'💸 Expense') + ' added!');
   }
@@ -249,6 +270,7 @@
   function deleteTx(id) {
     txs = txs.filter(t => t.id !== id);
     renderAll();
+    saveState();
     showToast('Transaction removed ✦');
   }
 
@@ -329,6 +351,7 @@
     user.email = document.getElementById('p-email').value.trim() || user.email;
     user.phone = document.getElementById('p-phone').value.trim();
     syncUser();
+    saveState();
     showToast('Profile saved ✦');
   }
 
@@ -336,6 +359,7 @@
     user.incGoal = parseFloat(document.getElementById('p-inc-goal').value)||0;
     user.savGoal = parseFloat(document.getElementById('p-sav-goal').value)||0;
     updateProfileStats();
+    saveState();
     showToast('Budget updated ✦');
   }
 
@@ -366,7 +390,19 @@
     t._timer = setTimeout(()=>t.classList.remove('show'), 2500);
   }
 
+  restoreState();
   setType('expense');
+  if (user.name) {
+    document.getElementById('p-name').value = user.name;
+    document.getElementById('p-email').value = user.email || '';
+    document.getElementById('p-phone').value = user.phone || '';
+    document.getElementById('p-inc-goal').value = user.incGoal || '';
+    document.getElementById('p-sav-goal').value = user.savGoal || '';
+    syncUser();
+    renderAll();
+    updateProfileStats();
+    goTo('dashboard');
+  }
 </script>
 </body>
 </html>
