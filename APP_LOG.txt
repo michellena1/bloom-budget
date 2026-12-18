@@ -1,0 +1,161 @@
+Bloom Budget - Application Log and Behavior Inventory
+Created: 2026-12-18
+
+OVERVIEW
+Bloom Budget is a single-page, client-side budgeting interface built in index.html.
+It uses HTML for structure, style.css for presentation, Google Fonts for typography,
+and an inline JavaScript block for application behavior. There is no backend,
+database, build system, or browser-storage implementation in the current app.
+
+FILES AND LOADING
+- index.html contains the page markup and inline application JavaScript.
+- style.css contains the application's extracted CSS, including theme variables,
+  layout rules, component rules, animations, and responsive-independent page styles.
+- The document links to Google Fonts for Playfair Display and DM Sans and to
+  style.css for local styles.
+- The app initializes with the login page active. setType('expense') is called at
+  the end of the script, so Expense is the default transaction type.
+- Application state is held only in JavaScript memory; refreshing or closing the
+  page loses the current user, transactions, and budget settings.
+
+GLOBAL STATE
+- user stores name, email, phone, income goal, and savings goal.
+- txs stores transactions added during the current page session.
+- txType stores the transaction form mode: expense or income.
+- COLORS, BGCOL, and ICONS provide category color, background, and icon mappings.
+
+LOGIN PAGE
+- The login page is a full-height, centered floral-themed card over decorative
+  background blobs.
+- The user name, email, and password fields are displayed in the login card.
+- handleLogin() trims name and email and reads the password.
+- If name, email, or password is empty, the login error is shown.
+- If all fields are provided, the error is hidden, name/email are copied into
+  application state, personal profile fields are populated, syncUser() refreshes
+  user-derived display text and avatars, and the dashboard is opened.
+- The password is not validated or authenticated; it is only used to check that
+  the field is non-empty. It is not stored and is not sent anywhere.
+- The footer "Sign in" link invokes handleLogin().
+
+NAVIGATION
+- Dashboard and Profile are separate div elements that behave as pages.
+- goTo(page) removes active from all .page elements and activates the requested
+  dashboard or profile page.
+- Navigation-link active styling is updated for the selected page.
+- Profile navigation additionally refreshes profile statistics.
+- Both page navigations scroll the window to the top.
+- Dashboard and profile avatars open the profile page when clicked.
+
+USER DISPLAY AND AVATARS
+- syncUser() takes the first character of the user's name, uppercases it, and
+  uses it for the three avatar elements.
+- The profile hero name and email are updated from application state.
+- The dashboard greeting is updated to "Good day, <first name> ✨".
+- Empty or missing state falls back to "?", "Your Name", "your@email.com", or
+  an empty greeting prefix.
+
+DASHBOARD
+- The dashboard header greets the current user and describes the spending overview.
+- It shows three summary cards:
+  - Total Income: sum of income transactions.
+  - Total Spent: sum of expense transactions.
+  - Balance: income minus expenses.
+- Summary values are formatted by fmt() as dollar amounts with two decimal places
+  and comma-separated thousands.
+- Income and expense subtitles report the number of relevant transaction entries
+  when transactions exist; otherwise they show "No income added yet" or
+  "No expenses yet."
+- The balance subtitle shows "Looking good!" for a non-negative balance,
+  "Over budget" for a negative balance, or the initial prompt when no transactions
+  exist.
+
+TRANSACTIONS
+- The floating "+" button opens the add-transaction modal.
+- The modal defaults to Expense and allows switching to Income.
+- setType(t) changes the selected button styling and hides the category field
+  for income or shows it for expenses.
+- Expense categories are Groceries, Coffee & Dining, Beauty, Shopping, Housing,
+  Subscriptions, Travel, Entertainment, and Other.
+- Income uses the internal category "Income" and does not display a category
+  choice.
+- addTx() trims the description and parses the amount.
+- It rejects missing descriptions and amounts that are not numeric or are zero or
+  negative, showing "Please enter a name and valid amount ✦" in the toast.
+- A valid transaction gets a unique Date.now()-based id, description, amount,
+  category, type, and human-readable date/time string.
+- The date/time is created using the browser locale with US month/day and
+  12-hour time formatting.
+- New transactions are unshifted to the beginning of txs.
+- addTx() rerenders dashboard data, closes and clears the modal, and shows an
+  income or expense success toast.
+- closeModal() hides the modal and clears description and amount.
+- Clicking the modal backdrop closes the modal.
+- Each transaction row shows a category icon, description, category/date text,
+  positive or negative amount, and delete control.
+- Delete uses deleteTx(id), removes the matching transaction, rerenders, and
+  shows "Transaction removed ✦".
+- The dashboard displays at most the ten most recent transactions.
+- Transaction names and categories are inserted into rendered HTML. The current
+  app does not implement HTML escaping or sanitization.
+
+RENDERING AND CHARTS
+- renderAll() recalculates income, spent, and balance on every transaction change.
+- It updates the dashboard summary values and subtitles.
+- With no transactions, it restores transaction empty-state markup.
+- With transactions, it renders up to ten rows and applies income or expense
+  amount styling.
+- Expenses are grouped by category for chart views.
+- When there are no expenses, both Spending Breakdown and By Category show
+  empty-state messages.
+- Spending Breakdown is rendered as an SVG donut-style chart using category
+  proportions, category colors, circle stroke dash segments, and a legend.
+- Segment percentages are rounded before display.
+- By Category is rendered as horizontal bars normalized to the largest category
+  total. Each bar shows category icon/name and formatted amount.
+- Category mappings include Groceries, Coffee & Dining, Beauty, Shopping,
+  Housing, Subscriptions, Travel, Entertainment, Other, and Income.
+
+PROFILE PAGE
+- The profile page includes a hero with avatar, name, email, and "Bloom Member"
+  badge.
+- Personal Info fields contain full name, email, and phone.
+- saveProfile() trims name, email, and phone; if name or email is blank, it
+  retains the prior value, while phone may become blank.
+- Saving profile changes refreshes user-derived display elements and shows
+  "Profile saved ✦".
+- Budget Settings contains Monthly Income Goal and Savings Goal numeric fields.
+- saveBudget() parses both values and defaults invalid or empty values to zero,
+  refreshes profile statistics, and shows "Budget updated ✦".
+- Note: incGoal is stored but not currently used in the displayed dashboard or
+  profile calculations.
+- My Stats shows the number of transactions, total spent, and savings progress.
+- Savings progress is balance (income minus expenses) divided by the savings
+  goal, capped between 0% and 100% for display.
+- The savings progress label reports a non-negative balance of the configured
+  goal; it does not calculate negative balance as a negative progress value.
+- If no savings goal is set, the page says "Set a savings goal above" and clears
+  the percentage text.
+
+TOASTS
+- showToast(msg) places a message in the fixed toast element, updates its text,
+  and adds the show state.
+- An existing toast timer is cleared and replaced with a 2.5-second timer.
+- The toast disappears when the timer removes the show state.
+
+STYLING
+- The default theme uses pink, blush, mauve, gold, mint, white, and dark text
+  variables defined on :root.
+- style.css controls login, navigation, dashboard, cards, empty states,
+  transactions, bars, modal, profile, and toast presentation.
+- A float-in animation is used for entry effects and modal/transaction elements,
+  and the login flower rotates continuously.
+- The app includes hover and focus transitions for interactive elements.
+- The stylesheet is now externalized into style.css rather than embedded in a
+  style block in index.html.
+
+PERSISTENCE AND SECURITY LIMITATIONS
+- No transactions, profile details, goals, or login state persist after reload.
+- Login is a local UI gate only, not authentication or authorization.
+- Password data is not stored or validated beyond presence.
+- The app is intended as a front-end demonstration and should not be treated as
+  secure financial software.
