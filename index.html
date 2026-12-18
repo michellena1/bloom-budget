@@ -46,19 +46,19 @@
       <div class="stat-card income">
         <div class="stat-icon">💸</div>
         <div class="stat-label">Total Income</div>
-        <div class="stat-value" id="s-income">$0.00</div>
+        <div class="stat-value" id="s-income">₵0.00</div>
         <div class="stat-sub" id="s-income-sub">No income added yet</div>
       </div>
       <div class="stat-card spend">
         <div class="stat-icon">🛍️</div>
         <div class="stat-label">Total Spent</div>
-        <div class="stat-value" id="s-spent">$0.00</div>
+        <div class="stat-value" id="s-spent">₵0.00</div>
         <div class="stat-sub" id="s-spent-sub">No expenses yet</div>
       </div>
       <div class="stat-card save">
         <div class="stat-icon">🌸</div>
         <div class="stat-label">Balance</div>
-        <div class="stat-value" id="s-balance">$0.00</div>
+        <div class="stat-value" id="s-balance">₵0.00</div>
         <div class="stat-sub" id="s-balance-sub">Add transactions to start</div>
       </div>
     </div>
@@ -119,8 +119,8 @@
       <div style="display:flex;flex-direction:column;gap:20px">
         <div class="pcard">
           <h3>Budget Settings</h3>
-          <div class="pfield"><label>Monthly Income Goal ($)</label><input id="p-inc-goal" type="number" min="0" placeholder="e.g. 4000"></div>
-          <div class="pfield"><label>Savings Goal ($)</label><input id="p-sav-goal" type="number" min="0" placeholder="e.g. 1000"></div>
+          <div class="pfield"><label>Monthly Income Goal (₵)</label><input id="p-inc-goal" type="number" min="0" placeholder="e.g. 4000"></div>
+          <div class="pfield"><label>Savings Goal (₵)</label><input id="p-sav-goal" type="number" min="0" placeholder="e.g. 1000"></div>
           <button class="btn-save" onclick="saveBudget()">Update Budget ✦</button>
         </div>
         <div class="pcard">
@@ -131,7 +131,7 @@
           </div>
           <div class="sum-item">
             <div class="sum-icon">📉</div>
-            <div class="sum-info"><div class="sum-label">Total Spent</div><div class="sum-val" id="p-spent">$0.00</div></div>
+            <div class="sum-info"><div class="sum-label">Total Spent</div><div class="sum-val" id="p-spent">₵0.00</div></div>
           </div>
           <div class="sum-item">
             <div class="sum-icon">💰</div>
@@ -157,7 +157,7 @@
       <button class="tbtn" id="btn-inc" onclick="setType('income')">💵 Income</button>
     </div>
     <div class="field"><label>Description</label><input id="m-name" type="text" placeholder="e.g. Sephora, Salary…"></div>
-    <div class="field"><label>Amount ($)</label><input id="m-amt" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="field"><label>Amount (₵)</label><input id="m-amt" type="number" min="0" step="0.01" placeholder="0.00"></div>
     <div class="field" id="m-cat-field">
       <label>Category</label>
       <select id="m-cat">
@@ -357,7 +357,7 @@
   }
 
   // ── HELPERS ───────────────────────────────────────────────────────
-  function fmt(n) { return '$'+Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+  function fmt(n) { return '₵'+Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;

@@ -60,7 +60,7 @@ DASHBOARD
   - Total Income: sum of income transactions.
   - Total Spent: sum of expense transactions.
   - Balance: income minus expenses.
-- Summary values are formatted by fmt() as dollar amounts with two decimal places
+- Summary values are formatted by fmt() as Ghana cedi amounts with two decimal places
   and comma-separated thousands.
 - Income and expense subtitles report the number of relevant transaction entries
   when transactions exist; otherwise they show "No income added yet" or
